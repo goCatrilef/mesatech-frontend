@@ -7,6 +7,8 @@ export function Catalogo({ llamar, esAdmin }) {
   const v2 = useLlamada();
   const pri = useLlamada();
   const cat = useLlamada();
+  const ren = useLlamada();
+  const [renombre, setRenombre] = useState({ id: "", nombre: "", tiempoRespuestaHoras: 4 });
   const [prioridad, setPrioridad] = useState({ nombre: "", tiempoRespuestaHoras: 4 });
   const [categoria, setCategoria] = useState({ nombre: "", descripcion: "", prioridadId: "" });
 
@@ -49,6 +51,42 @@ export function Catalogo({ llamar, esAdmin }) {
             </Boton>
           </div>
           <Resultado r={pri.res} />
+
+          <h3>Renombrar prioridad (publica el evento en Kafka)</h3>
+          <div className="fila">
+            <input
+              type="number"
+              placeholder="id de la prioridad"
+              value={renombre.id}
+              onChange={(e) => setRenombre({ ...renombre, id: e.target.value })}
+            />
+            <input
+              placeholder="Nuevo nombre"
+              value={renombre.nombre}
+              onChange={(e) => setRenombre({ ...renombre, nombre: e.target.value })}
+            />
+            <input
+              type="number"
+              min="1"
+              value={renombre.tiempoRespuestaHoras}
+              onChange={(e) => setRenombre({ ...renombre, tiempoRespuestaHoras: Number(e.target.value) })}
+            />
+            <Boton
+              cargando={ren.cargando}
+              onClick={() =>
+                ren.ejecutar(() =>
+                  llamar({
+                    metodo: "PUT",
+                    ruta: `/v1/catalogo/prioridades/${renombre.id}`,
+                    cuerpo: { nombre: renombre.nombre, tiempoRespuestaHoras: renombre.tiempoRespuestaHoras },
+                  })
+                )
+              }
+            >
+              Renombrar prioridad
+            </Boton>
+          </div>
+          <Resultado r={ren.res} />
 
           <h3>Crear categoría (publica el evento en RabbitMQ)</h3>
           <div className="fila">
